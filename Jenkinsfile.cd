@@ -1,0 +1,48 @@
+pipeline {
+    agent any
+
+    tools {
+        python "SystemPython"
+    }
+
+    stages {
+        stage('Checkout') {
+            steps {
+                checkout scm
+            }
+        }
+
+        stage('Install Dependencies') {
+            steps {
+                sh 'pip install -r requirements.txt'
+            }
+        }
+
+        stage('Test') {
+            steps {
+                sh 'python -m pytest test_app.py -v' // Всегда тестируем перед деплоем!
+            }
+        }
+
+        stage('Build & Deploy (Simulation)') {
+            steps {
+                echo "Building Docker image..." // Здесь могли бы быть команды docker build
+                echo "Pushing image to registry..."
+                echo "Deploying to production server... 🚀"
+                // Например: sh 'docker build -t my-app .'
+                //           sh 'docker push my-app:latest'
+                //           sh 'kubectl apply -f deployment.yaml'
+            }
+        }
+    }
+
+    post {
+        success {
+            echo "Application successfully deployed to PRODUCTION! 🎉"
+            // Здесь можно добавить уведомление в Slack/Telegram/Email
+        }
+        failure {
+            echo "DEPLOYMENT FAILED! ❌"
+        }
+    }
+}
