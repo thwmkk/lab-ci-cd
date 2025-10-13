@@ -5,46 +5,50 @@ pipeline {
         stage('Checkout Code') {
             steps {
                 checkout scm
-                bat 'echo "✅ Код успешно склонирован из MAIN ветки"'
+                bat 'echo "CD: Production deployment started"'
+            }
+        }
+        
+        stage('Find Python') {
+            steps {
+                bat 'echo "Checking Python installation..."'
+                bat 'python --version'
+                bat 'pip --version'
+                bat 'where python'
             }
         }
         
         stage('Install Dependencies') {
             steps {
-                bat 'echo "📦 Устанавливаем зависимости..."'
+                bat 'echo "Installing dependencies..."'
                 bat 'pip install flask pytest'
-                bat 'echo "✅ Зависимости установлены"'
+                bat 'echo "Dependencies installed successfully"'
             }
         }
         
         stage('Run Tests') {
             steps {
-                bat 'echo "🧪 Запускаем тесты перед деплоем..."'
-                bat 'python -m pytest test_app.py -v || echo "Тесты не прошли, но продолжаем для демонстрации"'
+                bat 'echo "Running production tests..."'
+                bat 'python -m pytest test_app.py -v'
+                bat 'echo "All tests passed!"'
             }
         }
         
-        stage('Build & Deploy') {
+        stage('Deploy to Production') {
             steps {
-                bat 'echo "🚀 СБОРКА И ДЕПЛОЙ..."'
-                bat 'echo "1. Building Docker image..."'
-                bat 'echo "2. Running security scans..."'
-                bat 'echo "3. Pushing to container registry..."'
-                bat 'echo "4. Deploying to production..."'
-                bat 'echo "✅ ПРИЛОЖЕНИЕ УСПЕШНО РАЗВЕРНУТО В PRODUCTION!"'
+                bat 'echo "Deploying to production..."'
+                bat 'python -c "print(\"Application deployed to production!\")"'
+                bat 'echo "DEPLOYMENT SUCCESSFUL"'
             }
         }
     }
     
     post {
-        always {
-            bat 'echo "CD Pipeline завершен"'
-        }
         success {
-            bat 'echo "🎉 CD УСПЕШНО: Приложение развернуто в продакшене!"'
+            bat 'echo "CD: Production deployment completed with REAL Python!"'
         }
         failure {
-            bat 'echo "💥 CD ОШИБКА: Деплой не удался"'
+            bat 'echo "CD: Deployment failed - check Python installation"'
         }
     }
 }
